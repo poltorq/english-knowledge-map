@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="English Knowledge Map — короткая практика, которая связывает новые знания с уже знакомыми.">
+  <title>Моё обучение · English Knowledge Map</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V7m5 8v-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 1)"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V4h8v3M3 12c6 3 12 3 18 0m-9 0v4"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C8 2 2 8 5 15c3 6 15 4 15-12ZM4 21 15 9"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13 2c2 7-6 8-3 12 1-3 3-3 4-5 8 8 5 13-2 13C3 22 1 13 7 7c0 4 2 5 3 4-1-3 0-6 3-9Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+  </defs></svg>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="English Knowledge Map, главная">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 29 20 10l10 19M10 29h20"/><circle cx="20" cy="10" r="4"/><circle cx="10" cy="29" r="4"/><circle cx="30" cy="29" r="4"/></svg>
+      <span>english<br>knowledge map<span class="brand-dot">.</span></span>
+    </a>
+    <div class="workspace-label">ТВОЁ ПРОСТРАНСТВО</div>
+    <nav class="primary-nav" aria-label="Основная навигация">
+      <a href="#overview" class="nav-link active" data-page="overview" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>Обзор</span><span class="active-dot"></span></a>
+      <a href="#lessons" class="nav-link" data-page="lessons"><svg class="icon"><use href="#i-book"/></svg><span>Мои уроки</span><span class="nav-count" id="lesson-count">3</span></a>
+      <a href="#progress" class="nav-link" data-page="progress"><svg class="icon"><use href="#i-chart"/></svg><span>Мой прогресс</span></a>
+    </nav>
+    <div class="sidebar-note"><div class="note-art" aria-hidden="true">a<span>↗</span>A</div><strong>Маленькие шаги.<br>Настоящий результат.</strong><p>Всего 5–10 минут практики<br>между твоими занятиями.</p></div>
+    <div class="sidebar-bottom"><button class="help-button" data-open="help-dialog"><svg class="icon"><use href="#i-help"/></svg>Как это работает</button><div class="profile"><div class="avatar">S<span></span></div><div><strong>Моё пространство</strong><small>Ученик · Intermediate</small></div><span class="profile-level">B1</span></div></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div class="breadcrumb">Моё пространство<span>/</span><strong id="breadcrumb-page">Обзор</strong></div><div class="topbar-actions"><span class="today-date" id="today-date"></span><span class="top-divider"></span><div class="notification-wrap"><button class="icon-button notification-button" id="notification-button" aria-label="Уведомления" aria-expanded="false" aria-controls="notifications"><svg class="icon"><use href="#i-bell"/></svg><span class="notification-dot"></span></button><div id="notifications" class="notification-panel" hidden><strong>Ты ничего не пропустил</strong><p>Новая практика к уроку Travel & experiences уже готова. Начни с нескольких знакомых слов.</p><button class="text-button" data-practice="travel">Открыть практику <span>↗</span></button></div></div></div></header>
+    <main id="main" tabindex="-1">
+      <section class="page active-page" id="page-overview" aria-labelledby="overview-title">
+        <div class="page-heading"><div><div class="eyebrow"><span class="sun">✳</span> РАДЫ ВИДЕТЬ ТЕБЯ СНОВА</div><h1 id="overview-title">Твой английский. <span>Шаг за шагом.</span></h1><p>Немного практики сегодня — больше уверенности завтра.</p></div><button class="button button-outline" data-open="create-dialog"><svg class="icon"><use href="#i-plus"/></svg>Личный урок</button></div>
+        <div class="overview-grid">
+          <div class="main-column">
+            <article class="practice-hero"><div class="hero-copy"><div class="hero-kicker"><span></span> ТВОЯ ПРАКТИКА НА СЕГОДНЯ</div><h2>Знакомые слова.<br>Новые возможности.</h2><p>Повтори Present Perfect на историях<br class="desktop-break"> о путешествиях и своём опыте.</p><button class="button button-cream" data-practice="travel">Начать практику <svg class="icon"><use href="#i-arrow"/></svg></button><div class="hero-meta"><span><svg class="icon"><use href="#i-clock"/></svg>5–8 минут</span><i></i><span>3 коротких задания</span></div></div><div class="connections-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><svg class="art-paths" viewBox="0 0 300 280"><path d="M55 160C95 160 110 70 170 90s-8 120 50 105M70 210c50-70 70-40 110-80"/></svg><span class="art-star star-one">✳</span><span class="art-star star-two">✦</span><div class="word-tile tile-travel"><svg class="icon"><use href="#i-globe"/></svg><span>travel</span><small>знакомое слово</small></div><div class="word-tile tile-perfect"><span class="tiny-label">НОВАЯ СВЯЗЬ</span><strong>Present<br>Perfect</strong><span class="tile-check">✓</span></div><div class="word-tile tile-experience">experience <span>↗</span></div><div class="connection-badge"><svg class="icon"><use href="#i-link"/></svg>Connections</div></div></article>
+            <div class="stats-strip"><div><span class="stat-symbol mint"><svg class="icon"><use href="#i-book"/></svg></span><div><strong id="stat-words">124</strong><span>слова в практике</span></div></div><div><span class="stat-symbol peach"><svg class="icon"><use href="#i-chart"/></svg></span><div><strong>12</strong><span>тем грамматики</span></div></div><div><span class="stat-symbol lavender"><svg class="icon"><use href="#i-link"/></svg></span><div><strong id="stat-connections">38</strong><span>связей между ними</span></div></div></div>
+            <section class="lesson-section" aria-labelledby="recent-lessons-title"><div class="section-heading"><div><h2 id="recent-lessons-title">Продолжим с твоих уроков</h2><p>Материал, который становится частью твоего английского.</p></div><a class="text-button" href="#lessons">Все уроки <svg class="icon"><use href="#i-arrow"/></svg></a></div><div class="lesson-list" id="overview-lessons"></div></section>
+          </div>
+          <aside class="right-column" aria-label="Твой прогресс и рекомендации"><section class="rhythm-card"><div class="card-heading"><h2>Твой ритм</h2><span class="subtle-pill">Эта неделя</span></div><div class="week-goal"><div class="goal-number"><strong id="weekly-count">3</strong><span id="weekly-target">/ 5</span></div><span>практик<br>на этой неделе</span><div class="flame-icon"><svg class="icon"><use href="#i-flame"/></svg></div></div><div class="week-days" aria-label="Активность за неделю" id="week-days"></div><div class="goal-track"><div id="goal-fill"></div></div><p class="goal-message" id="goal-message">Ещё 2 практики — и цель достигнута.</p><button class="goal-button" data-open="goal-dialog">Настроить цель <svg class="icon"><use href="#i-chevron"/></svg></button></section>
+            <section class="focus-card"><div class="focus-eyebrow"><span></span> СТОИТ ОСВЕЖИТЬ</div><h2>Немного внимания<br>к <em>since</em> и <em>for</em></h2><p>Эти слова пока путаются.<br>Разберёмся на знакомых примерах?</p><div class="focus-example">I've lived here <span>since</span> 2020.</div><button class="text-button" data-practice="review">Повторить тему <svg class="icon"><use href="#i-arrow"/></svg></button></section>
+            <div class="quiet-note"><svg class="icon"><use href="#i-leaf"/></svg><p>Не нужно знать всё сразу.<br>Важно возвращаться к тому,<br>что уже начал.</p></div>
+          </aside>
+        </div>
+        <footer class="page-footer"><span>English Knowledge Map</span><span>Learn. Connect. Remember.</span><span class="demo-label">Демонстрационный кабинет</span></footer>
+      </section>
+      <section class="page" id="page-lessons" aria-labelledby="lessons-title" hidden><div class="page-heading"><div><div class="eyebrow">ТВОИ МАТЕРИАЛЫ</div><h1 id="lessons-title">Каждый урок — <span>новая связь.</span></h1><p>Практикуй материал с занятий или добавляй что-то своё.</p></div><button class="button button-dark" data-open="create-dialog"><svg class="icon"><use href="#i-plus"/></svg>Личный урок</button></div><div class="filter-bar" role="group" aria-label="Фильтр уроков"><button class="filter active" data-filter="all" aria-pressed="true">Все уроки</button><button class="filter" data-filter="assigned" aria-pressed="false">Назначенные</button><button class="filter" data-filter="personal" aria-pressed="false">Личные</button></div><div class="lesson-list full-lessons" id="all-lessons"></div><div class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg>Личные уроки видны только тебе.</div></section>
+      <section class="page" id="page-progress" aria-labelledby="progress-title" hidden><div class="page-heading"><div><div class="eyebrow">ТВОЙ ПУТЬ</div><h1 id="progress-title">Замечай, <span>как много ты уже знаешь.</span></h1><p>Возвращайся к сложному и закрепляй то, что получается.</p></div><span class="level-label">B1 · Intermediate</span></div><div class="progress-summary"><div><span>Слова в практике</span><strong id="progress-words">124</strong></div><div><span>Грамматические темы</span><strong>12</strong></div><div><span>Сочетания слов и правил</span><strong id="progress-connections">38</strong></div></div><div class="section-heading"><h2>На что обратить внимание</h2><span class="subtle-pill">Персональные рекомендации</span></div><div id="topic-list" class="topic-list"></div><p class="progress-note">Освоение растёт, когда ты применяешь слова и правила в разных контекстах.</p></section>
+    </main>
+  </div>
+
+  <dialog id="create-dialog" class="modal"><form id="create-form"><div class="dialog-heading"><div><div class="eyebrow">ЧТО-ТО СВОЁ</div><h2>Новый личный урок</h2></div><button type="button" class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></div><p class="dialog-description">Добавь слова и тему, которые хочется закрепить. Урок останется в твоём пространстве.</p><label for="lesson-title">Название урока</label><input id="lesson-title" name="title" placeholder="Например, английский для путешествий" maxlength="70" required><label for="lesson-topic">Грамматическая тема</label><select id="lesson-topic" name="topic"><option>Present Perfect</option><option>Past Simple</option><option>Present Simple</option><option>Vocabulary</option></select><label for="lesson-words">Слова для повторения</label><textarea id="lesson-words" name="words" placeholder="travel, experience, discover" maxlength="500" rows="3" required></textarea><div class="form-note"><svg class="icon"><use href="#i-lock"/></svg>Этот урок виден только тебе.</div><button class="button button-dark dialog-submit" type="submit">Создать урок <svg class="icon"><use href="#i-arrow"/></svg></button></form></dialog>
+  <dialog id="goal-dialog" class="modal small-modal"><form id="goal-form"><div class="dialog-heading"><h2>Твой комфортный ритм</h2><button type="button" class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></div><p class="dialog-description">Выбери, сколько раз в неделю хочешь практиковаться. Цель всегда можно изменить.</p><div class="goal-options"><label><input type="radio" name="goal" value="3"><strong>3</strong><span>Без спешки</span></label><label><input type="radio" name="goal" value="5" checked><strong>5</strong><span>В своём ритме</span></label><label><input type="radio" name="goal" value="7"><strong>7</strong><span>Каждый день</span></label></div><button type="submit" class="button button-dark dialog-submit">Сохранить цель</button></form></dialog>
+  <dialog id="help-dialog" class="modal small-modal"><div class="dialog-heading"><h2>Знания любят связи</h2><button class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="help-steps"><div><span>01</span><p><strong>Выбери урок</strong>Материал с занятия или твой личный урок.</p></div><div><span>02</span><p><strong>Попрактикуйся несколько минут</strong>Вспомни знакомое и попробуй новое в контексте.</p></div><div><span>03</span><p><strong>Вернись к сложному</strong>Рекомендации подскажут, что пора повторить.</p></div></div><button class="button button-dark dialog-submit" data-close>Всё понятно</button></dialog>
+  <dialog id="practice-dialog" class="modal practice-modal"><div class="dialog-heading"><div><div class="eyebrow" id="practice-eyebrow">КОРОТКАЯ ПРАКТИКА</div><h2 id="practice-title">Travel & experiences</h2></div><button class="icon-button" data-close aria-label="Закрыть практику"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="practice-content"></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
