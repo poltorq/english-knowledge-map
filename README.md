@@ -7,8 +7,9 @@ PostgreSQL, containerized local startup, and continuous integration.
 ## Current status
 
 The repository contains a minimal Spring Boot application with a diagnostic
-REST endpoint. PostgreSQL starts alongside the backend, but persistence and
-database migrations have not been implemented yet.
+REST endpoint and a JDBC connection to PostgreSQL. A database health endpoint
+checks the connection. Business data persistence and database migrations have
+not been implemented yet.
 
 ## Prerequisites
 
@@ -48,6 +49,11 @@ The backend container receives standard Spring Boot datasource variables. It
 connects to PostgreSQL through the Compose service name `postgres`, not through
 `localhost`.
 
+Spring Boot configures a HikariCP connection pool using
+`spring-boot-starter-jdbc` and the PostgreSQL JDBC driver. The driver and the
+pool handle SQL connections; application code can use the auto-configured
+`JdbcTemplate` to execute queries. No tables are created automatically.
+
 ## Start the application
 
 Run:
@@ -76,6 +82,32 @@ Expected response:
 {"message":"Hello from Spring Boot"}
 ```
 
+Check the database connection through Spring Boot, using the configured
+`APP_PORT`:
+
+```shell
+curl --fail-with-body http://localhost:8080/actuator/health/database
+```
+
+Expected: HTTP 200 and `{"status":"UP"}`. This endpoint checks the application's
+actual database connection, rather than just checking that PostgreSQL is
+running. Connection details and credentials are not included in the response.
+If PostgreSQL is unavailable or authentication fails, it returns HTTP 503 and
+`{"status":"DOWN"}`; allow a few seconds for the connection timeout.
+
+To verify failure detection and recovery:
+
+```shell
+docker compose stop postgres
+curl -i http://localhost:8080/actuator/health/database
+docker compose start postgres
+curl --fail-with-body http://localhost:8080/actuator/health/database
+```
+
+The first request should return 503 / `DOWN`. After PostgreSQL is ready again,
+the last request should return 200 / `UP`. `/api/hello` only checks the web
+application and does not verify the database connection.
+
 Stop the services without deleting database data:
 
 ```shell
@@ -85,11 +117,41 @@ docker compose down
 To remove the local PostgreSQL volume as well, use `docker compose down -v`.
 This permanently deletes the local development database.
 
+## Run the backend outside Docker
+
+Start only PostgreSQL and export the settings from your local `.env` file
+(Spring Boot does not load this file automatically):
+
+```shell
+docker compose up -d --wait postgres
+set -a
+. ./.env
+set +a
+./gradlew bootRun
+```
+
+The backend uses `localhost:${POSTGRES_PORT}` in this mode, the configured
+`POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`, and listens on port 8080.
+The `.env` file must use valid shell syntax; quote values containing shell
+special characters. If the backend container is already running on port 8080,
+stop it first with `docker compose stop backend`.
+
+For an IDE run configuration, set these environment variables instead:
+`SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ekm`,
+`SPRING_DATASOURCE_USERNAME=ekm`, and `SPRING_DATASOURCE_PASSWORD` with your
+local password. Adjust the port, database, and user to match `.env`.
+
 ## Run backend checks locally
 
 ```shell
 ./gradlew check
 ```
+
+Tests use the `test` Spring profile and an in-memory H2 database available only
+on the test classpath. Docker and a running PostgreSQL server are not required
+for the build. Tests execute `SELECT 1` through the configured datasource and
+check the database health HTTP response. These tests do not replace checking
+the real PostgreSQL connection with Compose as described above.
 
 If Spotless is configured in the backend project, formatting can be applied
 before the checks:
