@@ -170,8 +170,8 @@ pushes to `main` and for pull requests.
 
 ## Project documentation
 
-- `EKM_PRD_Submission_v14_FINAL.docx`
-- `EKM_SRS_Submission_v14_FINAL.docx`
-- `EKM_User_Stories_Submission_v14_FINAL.docx`
-- `EKM_RTM_Submission_v14_FINAL.xlsx`
+- [Product requirements](docs/EKM_PRD_Submission_v14_FINAL.docx)
+- [Software requirements](docs/EKM_SRS_Submission_v14_FINAL.docx)
+- [User stories](docs/EKM_User_Stories_Submission_v14_FINAL.docx)
+- [Requirements traceability matrix](docs/EKM_RTM_Submission_v14_FINAL.xlsx)
 
