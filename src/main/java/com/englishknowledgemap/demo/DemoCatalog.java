@@ -1,5 +1,6 @@
 package com.englishknowledgemap.demo;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,7 +90,7 @@ public final class DemoCatalog {
         for (int index = 0; index < GRAMMAR.size(); index++) {
             result.put(GRAMMAR.get(index), mastery.get(index));
         }
-        return Map.copyOf(result);
+        return Collections.unmodifiableMap(result);
     }
 
     public static List<Exercise> exercises(String vocabularyId, String grammarId) {

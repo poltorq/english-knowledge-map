@@ -1,0 +1,75 @@
+# Student cabinet demo backend
+
+The demo implements the student dashboard, lesson catalog and personal lessons,
+topic connections, one complete multiple-choice practice, history, knowledge
+statistics, and persisted profile settings under `/api/v1`.
+
+## Authentication dependency
+
+The `main` baseline does not contain Spring Security, registration, login, or
+logout. Student cabinet endpoints therefore require a server-provided Java
+`Principal`, but this branch does not invent a second authentication mechanism
+or trust a client-supplied student identifier. Integration tests supply a
+principal at the HTTP test boundary. Runtime use must be connected to the
+project's Auth Service before exposing these endpoints to clients.
+
+## Demonstration data
+
+- Complete lesson: `demo-food-advice`
+- Complete topic pair: `food-cooking` + `giving-advice`
+- Connection mastery for Giving advice: Digital habits 48%, Travel & transport
+  65%, Food & cooking 81%
+- Knowledge totals, recommendations, streak, mastery, and dynamics are stable
+  demonstration values.
+
+Profiles, personal lessons, practice sessions, hint usage, answers, completion,
+cancellation, lesson progress, and history are persisted in PostgreSQL. Flyway
+creates the required tables and seed records.
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/student/dashboard` | Dashboard |
+| GET, POST | `/api/v1/lessons` | List or create lessons |
+| GET, PATCH | `/api/v1/lessons/{lessonId}` | Read or edit a personal lesson |
+| GET | `/api/v1/practice/topics` | Vocabulary topics |
+| GET | `/api/v1/practice/topics/{topicId}/connections` | Grammar connections |
+| POST | `/api/v1/practice/sessions` | Start practice |
+| GET | `/api/v1/practice/sessions/{sessionId}` | Restore practice state |
+| POST | `/api/v1/practice/sessions/{sessionId}/exercises/{exerciseId}/hint` | Get and record a hint |
+| POST | `/api/v1/practice/sessions/{sessionId}/answers` | Check an answer |
+| POST | `/api/v1/practice/sessions/{sessionId}/complete` | Complete practice |
+| POST | `/api/v1/practice/sessions/{sessionId}/cancel` | Cancel practice |
+| GET | `/api/v1/practice/history` | Completed history |
+| GET | `/api/v1/practice/history/{sessionId}` | Detailed result |
+| GET | `/api/v1/knowledge/overview` | Knowledge summary |
+| GET | `/api/v1/knowledge/vocabulary` | Vocabulary statistics |
+| GET | `/api/v1/knowledge/grammar` | Grammar statistics |
+| GET, PATCH, DELETE | `/api/v1/profile` | Profile operations |
+| PATCH | `/api/v1/profile/learning` | Learning settings |
+| PATCH | `/api/v1/profile/notifications` | Notification settings |
+
+Hint retrieval intentionally uses POST because it records first use. Account
+deletion returns HTTP 409 until Auth Service provides safe account deletion.
+
+## Verification
+
+Run all automated checks:
+
+```shell
+./gradlew check --no-daemon
+```
+
+The end-to-end API flow is covered by
+`StudentCabinetDemoFlowIntegrationTest`. Tests use H2 in PostgreSQL compatibility
+mode; the application itself uses PostgreSQL.
+
+## Known demo limitations
+
+- No real Knowledge Graph or mastery calculation.
+- Only one topic pair has exercises.
+- No AI, OCR, file upload, notifications delivery, or teacher cabinet.
+- The baseline has no OpenAPI/Swagger dependency, so this change documents the
+  contract without adding an unapproved dependency.
+- Frontend code is not present in the `main` baseline and was not changed.

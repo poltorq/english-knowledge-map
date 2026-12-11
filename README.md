@@ -6,10 +6,10 @@ PostgreSQL, containerized local startup, and continuous integration.
 
 ## Current status
 
-The repository contains a minimal Spring Boot application with a diagnostic
-REST endpoint and a JDBC connection to PostgreSQL. A database health endpoint
-checks the connection. Business data persistence and database migrations have
-not been implemented yet.
+The repository contains a Spring Boot backend with a diagnostic endpoint,
+PostgreSQL persistence, Flyway migrations, and a demonstration student cabinet.
+See [the student cabinet demo guide](docs/STUDENT_CABINET_DEMO.md) for its API,
+authentication dependency, and known limitations.
 
 ## Prerequisites
 
@@ -49,10 +49,8 @@ The backend container receives standard Spring Boot datasource variables. It
 connects to PostgreSQL through the Compose service name `postgres`, not through
 `localhost`.
 
-Spring Boot configures a HikariCP connection pool using
-`spring-boot-starter-jdbc` and the PostgreSQL JDBC driver. The driver and the
-pool handle SQL connections; application code can use the auto-configured
-`JdbcTemplate` to execute queries. No tables are created automatically.
+Spring Boot configures a HikariCP connection pool, Spring Data JPA, and Flyway.
+Flyway creates and seeds the student cabinet demo tables.
 
 ## Start the application
 
@@ -147,11 +145,11 @@ local password. Adjust the port, database, and user to match `.env`.
 ./gradlew check
 ```
 
-Tests use the `test` Spring profile and an in-memory H2 database available only
-on the test classpath. Docker and a running PostgreSQL server are not required
-for the build. Tests execute `SELECT 1` through the configured datasource and
-check the database health HTTP response. These tests do not replace checking
-the real PostgreSQL connection with Compose as described above.
+Tests use the `test` Spring profile and an in-memory H2 database in PostgreSQL
+compatibility mode. Docker and a running PostgreSQL server are not required for
+the build. Integration tests cover persistence, ownership, practice state, and
+the complete student cabinet API flow. They do not replace checking the real
+PostgreSQL connection with Compose as described above.
 
 If Spotless is configured in the backend project, formatting can be applied
 before the checks:
