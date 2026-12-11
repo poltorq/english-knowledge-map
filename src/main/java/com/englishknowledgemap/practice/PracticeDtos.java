@@ -15,4 +15,10 @@ public final class PracticeDtos {
             String sessionId, PracticeMode mode, PracticeStatus status,
             String vocabularyTopicName, String grammarTopicName, int answeredExercises,
             int totalExercises, Exercise currentExercise) {}
+    public record Hint(String exerciseId, String hint) {}
+    public record SubmitAnswer(String exerciseId, String selectedOptionId) {}
+    public record AnswerResult(
+            String exerciseId, boolean correct, String selectedOptionId, String correctOptionId,
+            String correctAnswer, String explanation, int answeredExercises, int totalExercises,
+            Integer nextExercisePosition, boolean allExercisesAnswered) {}
 }

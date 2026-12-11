@@ -16,8 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/practice/sessions")
 public class PracticeSessionController {
     private final PracticeSessionService service;
+    private final PracticeAnswerService answerService;
 
-    public PracticeSessionController(PracticeSessionService service) { this.service = service; }
+    public PracticeSessionController(PracticeSessionService service, PracticeAnswerService answerService) {
+        this.service = service;
+        this.answerService = answerService;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -29,5 +33,17 @@ public class PracticeSessionController {
     PracticeDtos.Session get(Principal principal, @PathVariable String sessionId,
             @RequestParam(required = false) Integer position) {
         return service.get(CurrentStudent.required(principal), sessionId, position);
+    }
+
+    @PostMapping("/{sessionId}/exercises/{exerciseId}/hint")
+    PracticeDtos.Hint hint(Principal principal, @PathVariable String sessionId,
+            @PathVariable String exerciseId) {
+        return answerService.hint(CurrentStudent.required(principal), sessionId, exerciseId);
+    }
+
+    @PostMapping("/{sessionId}/answers")
+    PracticeDtos.AnswerResult answer(Principal principal, @PathVariable String sessionId,
+            @RequestBody PracticeDtos.SubmitAnswer request) {
+        return answerService.answer(CurrentStudent.required(principal), sessionId, request);
     }
 }

@@ -14,10 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class PracticeSessionService {
     private final PracticeSessionRepository sessions;
     private final LessonRepository lessons;
+    private final PracticeAnswerRepository answers;
 
-    public PracticeSessionService(PracticeSessionRepository sessions, LessonRepository lessons) {
+    public PracticeSessionService(PracticeSessionRepository sessions, LessonRepository lessons,
+            PracticeAnswerRepository answers) {
         this.sessions = sessions;
         this.lessons = lessons;
+        this.answers = answers;
     }
 
     @Transactional
@@ -33,17 +36,18 @@ public class PracticeSessionService {
                         selection.grammarId(), selection.lessonId())
                 .orElseGet(() -> sessions.save(PracticeSession.start(UUID.randomUUID().toString(), owner,
                         request.mode(), selection.vocabularyId(), selection.grammarId(), selection.lessonId())));
-        return response(session, 0, session.getCurrentPosition());
+        int answered = (int) answers.countBySessionIdAndAnsweredAtIsNotNull(session.getId());
+        return response(session, answered, Math.min(session.getCurrentPosition(), 3));
     }
 
     @Transactional(readOnly = true)
     public PracticeDtos.Session get(String owner, String sessionId, Integer position) {
         PracticeSession session = owned(owner, sessionId);
-        int requested = position == null ? session.getCurrentPosition() : position;
+        int requested = position == null ? Math.min(session.getCurrentPosition(), 3) : position;
         if (requested > session.getCurrentPosition() || requested < 1) {
             throw new ApiException(HttpStatus.CONFLICT, "EXERCISE_NOT_AVAILABLE", "Exercise is not available yet");
         }
-        return response(session, Math.max(0, session.getCurrentPosition() - 1), requested);
+        return response(session, (int) answers.countBySessionIdAndAnsweredAtIsNotNull(sessionId), requested);
     }
 
     public PracticeSession owned(String owner, String id) {

@@ -51,4 +51,11 @@ public class PracticeSession {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getCompletedAt() { return completedAt; }
     public Instant getCancelledAt() { return cancelledAt; }
+
+    public void advanceAfterAnswer(int totalExercises) {
+        if (status != PracticeStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Practice session is not active");
+        }
+        if (currentPosition <= totalExercises) currentPosition++;
+    }
 }
