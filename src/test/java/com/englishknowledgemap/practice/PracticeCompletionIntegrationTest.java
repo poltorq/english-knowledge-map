@@ -46,6 +46,7 @@ class PracticeCompletionIntegrationTest {
     void requiresAllAnswersAndHandlesCancellationState() throws Exception {
         Principal owner = student("cancel-owner@example.test");
         String active = create(owner, "CUSTOM");
+        answer(owner, active, "food-advice-1", "b");
         mockMvc.perform(post("/api/v1/practice/sessions/{id}/complete", active).principal(owner))
                 .andExpect(status().isConflict());
         for (int attempt = 0; attempt < 2; attempt++) {
@@ -54,6 +55,10 @@ class PracticeCompletionIntegrationTest {
         }
         mockMvc.perform(get("/api/v1/practice/history").principal(owner))
                 .andExpect(jsonPath("$.items").isEmpty());
+        mockMvc.perform(get("/api/v1/practice/sessions/{id}", active)
+                        .param("position", "1").principal(owner))
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.checkedAnswer.correct").value(true));
         mockMvc.perform(post("/api/v1/practice/sessions/{id}/complete", active).principal(owner))
                 .andExpect(status().isConflict());
     }

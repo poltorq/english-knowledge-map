@@ -62,5 +62,23 @@ class PracticeSessionIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void startsDailyAndRecommendedReviewPractice() throws Exception {
+        mockMvc.perform(post("/api/v1/practice/sessions")
+                        .principal(student("daily@example.test"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mode\":\"DAILY\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.vocabularyTopicName").value("Food & cooking"));
+        mockMvc.perform(post("/api/v1/practice/sessions")
+                        .principal(student("review@example.test"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"mode":"REVIEW","vocabularyTopicId":"digital-habits","grammarTopicId":"giving-advice"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.vocabularyTopicName").value("Digital habits"));
+    }
+
     private static Principal student(String name) { return () -> name; }
 }

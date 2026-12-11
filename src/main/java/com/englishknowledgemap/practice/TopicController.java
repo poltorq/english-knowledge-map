@@ -2,6 +2,8 @@ package com.englishknowledgemap.practice;
 
 import com.englishknowledgemap.demo.DemoCatalog;
 import com.englishknowledgemap.error.ApiException;
+import com.englishknowledgemap.web.CurrentStudent;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,13 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class TopicController {
 
     @GetMapping
-    TopicsResponse topics() {
+    TopicsResponse topics(Principal principal) {
+        CurrentStudent.required(principal);
         return new TopicsResponse(DemoCatalog.vocabularyTopics().stream()
                 .map(topic -> new Topic(topic.id(), topic.title())).toList());
     }
 
     @GetMapping("/{vocabularyTopicId}/connections")
-    ConnectionsResponse connections(@PathVariable String vocabularyTopicId) {
+    ConnectionsResponse connections(Principal principal, @PathVariable String vocabularyTopicId) {
+        CurrentStudent.required(principal);
         DemoCatalog.vocabularyTopic(vocabularyTopicId).orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND, "TOPIC_NOT_FOUND", "Vocabulary topic not found"));
         List<Connection> connections = DemoCatalog.connections(vocabularyTopicId).entrySet().stream()

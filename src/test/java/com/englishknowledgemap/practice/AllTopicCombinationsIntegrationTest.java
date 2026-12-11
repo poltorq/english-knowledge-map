@@ -36,7 +36,7 @@ class AllTopicCombinationsIntegrationTest {
                     org.junit.jupiter.api.Assertions.assertEquals(
                             4, exercise.options().stream().map(DemoCatalog.Option::text).distinct().count());
                 }
-                mockMvc.perform(post("/api/v1/practice/sessions")
+                String body = mockMvc.perform(post("/api/v1/practice/sessions")
                                 .principal(owner)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"mode\":\"CUSTOM\",\"vocabularyTopicId\":\""
@@ -45,7 +45,23 @@ class AllTopicCombinationsIntegrationTest {
                         .andExpect(status().isCreated())
                         .andExpect(jsonPath("$.totalExercises").value(3))
                         .andExpect(jsonPath("$.currentExercise.options", hasSize(4)))
-                        .andExpect(jsonPath("$.currentExercise.correctOptionId").doesNotExist());
+                        .andExpect(jsonPath("$.currentExercise.correctOptionId").doesNotExist())
+                        .andReturn().getResponse().getContentAsString();
+                String sessionId = com.jayway.jsonpath.JsonPath.read(body, "$.sessionId");
+                for (var exercise : exercises) {
+                    mockMvc.perform(post("/api/v1/practice/sessions/{id}/answers", sessionId)
+                                    .principal(owner)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content("{\"exerciseId\":\"" + exercise.id()
+                                            + "\",\"selectedOptionId\":\""
+                                            + exercise.correctOptionId() + "\"}"))
+                            .andExpect(status().isOk())
+                            .andExpect(jsonPath("$.correct").value(true));
+                }
+                mockMvc.perform(post("/api/v1/practice/sessions/{id}/complete", sessionId)
+                                .principal(owner))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.accuracy").value(100));
             }
         }
         org.junit.jupiter.api.Assertions.assertEquals(36, exerciseIds.size());

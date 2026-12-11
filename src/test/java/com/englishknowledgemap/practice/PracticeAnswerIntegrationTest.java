@@ -42,6 +42,11 @@ class PracticeAnswerIntegrationTest {
                     .andExpect(jsonPath("$.answeredExercises").value(1))
                     .andExpect(jsonPath("$.nextExercisePosition").value(2));
         }
+        mockMvc.perform(get("/api/v1/practice/sessions/{id}", session)
+                        .param("position", "1").principal(owner))
+                .andExpect(jsonPath("$.checkedAnswer.correct").value(true))
+                .andExpect(jsonPath("$.checkedAnswer.correctOptionId").value("b"))
+                .andExpect(jsonPath("$.checkedAnswer.explanation").isNotEmpty());
         mockMvc.perform(post("/api/v1/practice/sessions/{id}/answers", session).principal(owner)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"exerciseId":"food-advice-1","selectedOptionId":"a"}
