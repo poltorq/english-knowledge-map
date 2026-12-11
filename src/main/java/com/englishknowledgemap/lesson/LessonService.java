@@ -4,6 +4,7 @@ import com.englishknowledgemap.demo.DemoCatalog;
 import com.englishknowledgemap.error.ApiException;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,34 @@ public class LessonService {
         Lesson lesson = repository.findAccessibleById(id, owner)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "LESSON_NOT_FOUND", "Lesson not found"));
         return details(lesson, owner);
+    }
+
+    @Transactional
+    public LessonDtos.Details create(String owner, LessonDtos.Create request) {
+        String title = requiredTitle(request.title());
+        String description = request.description() == null ? "" : request.description().strip();
+        Lesson lesson = repository.save(Lesson.personal(UUID.randomUUID().toString(), owner, title, description));
+        return details(lesson, owner);
+    }
+
+    @Transactional
+    public LessonDtos.Details update(String owner, String id, LessonDtos.Update request) {
+        Lesson lesson = repository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "LESSON_NOT_FOUND", "Lesson not found"));
+        if (lesson.getSource() != LessonSource.PERSONAL || !owner.equals(lesson.getOwnerKey())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "LESSON_NOT_FOUND", "Lesson not found");
+        }
+        String title = request.title() == null ? null : requiredTitle(request.title());
+        String description = request.description() == null ? null : request.description().strip();
+        lesson.update(title, description);
+        return details(lesson, owner);
+    }
+
+    private static String requiredTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TITLE", "Lesson title is required");
+        }
+        return title.strip();
     }
 
     private static LessonSource parseSource(String source) {

@@ -3,6 +3,7 @@ package com.englishknowledgemap.lesson;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import jakarta.validation.constraints.Size;
 
 public final class LessonDtos {
     private LessonDtos() {}
@@ -19,4 +20,6 @@ public final class LessonDtos {
             LessonStatus status, int progress, int wordsCount, int exercisesCount,
             LocalDate dueDate, List<Topic> vocabularyTopics, List<Topic> grammarTopics,
             boolean editable, boolean practiceAvailable) {}
+    public record Create(@Size(max = 120) String title, @Size(max = 500) String description) {}
+    public record Update(@Size(max = 120) String title, @Size(max = 500) String description) {}
 }

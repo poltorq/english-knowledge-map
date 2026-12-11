@@ -31,6 +31,28 @@ public class Lesson {
 
     protected Lesson() {}
 
+    public static Lesson personal(String id, String ownerKey, String title, String description) {
+        Lesson lesson = new Lesson();
+        lesson.id = id;
+        lesson.ownerKey = ownerKey;
+        lesson.source = LessonSource.PERSONAL;
+        lesson.status = LessonStatus.NEW;
+        lesson.title = title;
+        lesson.description = description;
+        lesson.progress = 0;
+        lesson.wordsCount = 0;
+        lesson.exercisesCount = 0;
+        lesson.updatedAt = Instant.now();
+        lesson.practiceAvailable = false;
+        return lesson;
+    }
+
+    public void update(String title, String description) {
+        if (title != null) this.title = title;
+        if (description != null) this.description = description;
+        updatedAt = Instant.now();
+    }
+
     public String getId() { return id; }
     public String getOwnerKey() { return ownerKey; }
     public LessonSource getSource() { return source; }
