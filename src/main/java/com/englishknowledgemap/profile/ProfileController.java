@@ -1,9 +1,8 @@
 package com.englishknowledgemap.profile;
 
-import com.englishknowledgemap.error.ApiException;
+import com.englishknowledgemap.web.CurrentStudent;
 import jakarta.validation.Valid;
 import java.security.Principal;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -23,37 +22,30 @@ public class ProfileController {
 
     @GetMapping
     ProfileDtos.Response get(Principal principal) {
-        return service.get(studentKey(principal));
+        return service.get(CurrentStudent.required(principal));
     }
 
     @PatchMapping
     ProfileDtos.Response updatePersonal(
             Principal principal, @Valid @RequestBody ProfileDtos.PersonalUpdate update) {
-        return service.updatePersonal(studentKey(principal), update);
+        return service.updatePersonal(CurrentStudent.required(principal), update);
     }
 
     @PatchMapping("/learning")
     ProfileDtos.Response updateLearning(
             Principal principal, @RequestBody ProfileDtos.LearningUpdate update) {
-        return service.updateLearning(studentKey(principal), update);
+        return service.updateLearning(CurrentStudent.required(principal), update);
     }
 
     @PatchMapping("/notifications")
     ProfileDtos.Response updateNotifications(
             Principal principal, @RequestBody ProfileDtos.NotificationUpdate update) {
-        return service.updateNotifications(studentKey(principal), update);
+        return service.updateNotifications(CurrentStudent.required(principal), update);
     }
 
     @DeleteMapping
     void delete(Principal principal) {
-        studentKey(principal);
+        CurrentStudent.required(principal);
         service.rejectDeletion();
-    }
-
-    private static String studentKey(Principal principal) {
-        if (principal == null || principal.getName().isBlank()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication is required");
-        }
-        return principal.getName();
     }
 }

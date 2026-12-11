@@ -1,0 +1,22 @@
+package com.englishknowledgemap.lesson;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+public final class LessonDtos {
+    private LessonDtos() {}
+
+    public record Counts(long all, long teacher, long personal) {}
+    public record Topic(String id, String title) {}
+    public record Item(
+            String id, String title, String description, LessonSource source, String teacherName,
+            LessonStatus status, int progress, int wordsCount, int exercisesCount,
+            LocalDate dueDate, Instant updatedAt, boolean practiceAvailable) {}
+    public record ListResponse(Counts counts, List<Item> items) {}
+    public record Details(
+            String id, String title, String description, LessonSource source, String author,
+            LessonStatus status, int progress, int wordsCount, int exercisesCount,
+            LocalDate dueDate, List<Topic> vocabularyTopics, List<Topic> grammarTopics,
+            boolean editable, boolean practiceAvailable) {}
+}
