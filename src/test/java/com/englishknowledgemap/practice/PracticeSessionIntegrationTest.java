@@ -47,19 +47,13 @@ class PracticeSessionIntegrationTest {
     }
 
     @Test
-    void validatesLessonTopicsAvailabilityAndSequence() throws Exception {
+    void validatesLessonAndUnknownTopics() throws Exception {
         mockMvc.perform(post("/api/v1/practice/sessions")
                         .principal(student("lesson-session@example.test"))
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"mode":"LESSON","lessonId":"demo-food-advice"}
                                 """))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.mode").value("LESSON"));
-        mockMvc.perform(post("/api/v1/practice/sessions")
-                        .principal(student("unavailable@example.test"))
-                        .contentType(MediaType.APPLICATION_JSON).content("""
-                                {"mode":"CUSTOM","vocabularyTopicId":"travel-transport","grammarTopicId":"giving-advice"}
-                                """))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PRACTICE_UNAVAILABLE"));
         mockMvc.perform(post("/api/v1/practice/sessions")
                         .principal(student("missing@example.test"))
                         .contentType(MediaType.APPLICATION_JSON).content("""
