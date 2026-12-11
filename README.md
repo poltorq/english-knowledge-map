@@ -165,8 +165,10 @@ commit.
 
 ## Continuous integration
 
-The GitHub Actions workflow runs `./gradlew build --no-daemon` with Java 21 for
-pushes to `main` and for pull requests.
+The [CI workflow](.github/workflows/ci.yml) runs `./gradlew check --no-daemon`
+with Java 21 on pull requests and pushes to `main`. It also starts the backend
+against PostgreSQL 17 and checks `/actuator/health/database`. On pull requests,
+it checks commit headers using `scripts/check_commit_messages.py`.
 
 ## Project documentation
 
