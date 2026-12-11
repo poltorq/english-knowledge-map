@@ -90,6 +90,18 @@ public class LessonService {
         return new LessonDtos.Details(lesson.getId(), lesson.getTitle(), lesson.getDescription(),
                 lesson.getSource(), author, lesson.getStatus(), lesson.getProgress(), lesson.getWordsCount(),
                 lesson.getExercisesCount(), lesson.getDueDate(), vocabulary, grammar, editable,
-                lesson.isPracticeAvailable());
+                lesson.isPracticeAvailable(), content(lesson));
+    }
+
+    private static LessonDtos.LessonContent content(Lesson lesson) {
+        if (!DemoCatalog.DEMO_LESSON_ID.equals(lesson.getId())) return null;
+        DemoCatalog.LessonContent content = DemoCatalog.demoLessonContent();
+        List<LessonDtos.VocabularyEntry> vocabulary = content.vocabulary().stream()
+                .map(entry -> new LessonDtos.VocabularyEntry(
+                        entry.word(), entry.translation(), entry.example()))
+                .toList();
+        DemoCatalog.GrammarContent grammar = content.grammar();
+        return new LessonDtos.LessonContent(vocabulary,
+                new LessonDtos.GrammarContent(grammar.title(), grammar.rules(), grammar.examples()));
     }
 }

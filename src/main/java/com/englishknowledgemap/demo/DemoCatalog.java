@@ -140,6 +140,31 @@ public final class DemoCatalog {
                     spec("If we had fresh ingredients, we ___ a healthier dinner.", List.of("make", "made", "will make", "would make"), "d",
                             "После would используется базовая форма.", "Правильно: would make a healthier dinner."))));
 
+    private static final LessonContent DEMO_LESSON_CONTENT = new LessonContent(
+            List.of(
+                    new VocabularyEntry("cook", "готовить", "I cook dinner every evening."),
+                    new VocabularyEntry("bake", "выпекать", "We bake bread at home."),
+                    new VocabularyEntry("boil", "варить", "Boil the potatoes for ten minutes."),
+                    new VocabularyEntry("chop", "нарезать", "Chop the vegetables carefully."),
+                    new VocabularyEntry("add", "добавлять", "Add a little salt."),
+                    new VocabularyEntry("ingredients", "ингредиенты", "Prepare all the ingredients."),
+                    new VocabularyEntry("recipe", "рецепт", "Follow the recipe."),
+                    new VocabularyEntry("fresh", "свежий", "Use fresh vegetables."),
+                    new VocabularyEntry("healthy", "полезный", "Choose healthy food."),
+                    new VocabularyEntry("meal", "прием пищи", "Breakfast is an important meal.")),
+            new GrammarContent(
+                    "Giving advice: should / shouldn't",
+                    List.of(
+                            "should + base form — рекомендация",
+                            "shouldn't + base form — совет не делать что-либо",
+                            "после should и shouldn't не используется частица to",
+                            "форма основного глагола не изменяется"),
+                    List.of(
+                            "You should eat more vegetables.",
+                            "You should follow the recipe.",
+                            "You shouldn't add too much sugar.",
+                            "You shouldn't skip breakfast.")));
+
     private DemoCatalog() {}
 
     public static List<VocabularyTopic> vocabularyTopics() {
@@ -172,6 +197,10 @@ public final class DemoCatalog {
 
     public static List<Exercise> exercises(String vocabularyId, String grammarId) {
         return EXERCISES.getOrDefault(key(vocabularyId, grammarId), List.of());
+    }
+
+    public static LessonContent demoLessonContent() {
+        return DEMO_LESSON_CONTENT;
     }
 
     private static String key(String vocabularyId, String grammarId) {
@@ -215,6 +244,12 @@ public final class DemoCatalog {
     public record GrammarTopic(String id, String title, String description, int mastery) {}
 
     public record Option(String id, String text) {}
+
+    public record VocabularyEntry(String word, String translation, String example) {}
+
+    public record GrammarContent(String title, List<String> rules, List<String> examples) {}
+
+    public record LessonContent(List<VocabularyEntry> vocabulary, GrammarContent grammar) {}
 
     private record ExerciseSpec(String question, List<String> options, String correctOptionId,
             String hint, String explanation) {}
