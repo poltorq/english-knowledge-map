@@ -53,6 +53,12 @@ public class Lesson {
         updatedAt = Instant.now();
     }
 
+    public void complete() {
+        status = LessonStatus.COMPLETED;
+        progress = 100;
+        updatedAt = Instant.now();
+    }
+
     public String getId() { return id; }
     public String getOwnerKey() { return ownerKey; }
     public LessonSource getSource() { return source; }

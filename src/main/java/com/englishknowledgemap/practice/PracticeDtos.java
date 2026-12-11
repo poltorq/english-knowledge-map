@@ -1,5 +1,6 @@
 package com.englishknowledgemap.practice;
 
+import java.time.Instant;
 import java.util.List;
 
 public final class PracticeDtos {
@@ -21,4 +22,17 @@ public final class PracticeDtos {
             String exerciseId, boolean correct, String selectedOptionId, String correctOptionId,
             String correctAnswer, String explanation, int answeredExercises, int totalExercises,
             Integer nextExercisePosition, boolean allExercisesAnswered) {}
+    public record Completion(
+            String sessionId, PracticeStatus status, int totalExercises, int correctAnswers,
+            int incorrectAnswers, int accuracy, int hintsUsed, Instant completedAt) {}
+    public record HistoryItem(
+            String id, String title, Instant completedAt, int correctAnswers,
+            int totalExercises, int accuracy) {}
+    public record History(List<HistoryItem> items) {}
+    public record AnswerDetails(
+            String exerciseId, String question, String selectedOptionId, String selectedAnswer,
+            String correctOptionId, String correctAnswer, boolean correct, String explanation) {}
+    public record HistoryDetails(
+            String id, String title, Instant completedAt, int totalExercises, int correctAnswers,
+            int incorrectAnswers, int accuracy, int hintsUsed, List<AnswerDetails> exercises) {}
 }

@@ -58,4 +58,20 @@ public class PracticeSession {
         }
         if (currentPosition <= totalExercises) currentPosition++;
     }
+
+    public void complete() {
+        if (status == PracticeStatus.CANCELLED) throw new IllegalStateException("Cancelled session");
+        if (status == PracticeStatus.IN_PROGRESS) {
+            status = PracticeStatus.COMPLETED;
+            completedAt = Instant.now();
+        }
+    }
+
+    public void cancel() {
+        if (status == PracticeStatus.COMPLETED) throw new IllegalStateException("Completed session");
+        if (status == PracticeStatus.IN_PROGRESS) {
+            status = PracticeStatus.CANCELLED;
+            cancelledAt = Instant.now();
+        }
+    }
 }

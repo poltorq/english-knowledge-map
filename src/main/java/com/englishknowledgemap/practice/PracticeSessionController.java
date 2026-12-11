@@ -17,10 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class PracticeSessionController {
     private final PracticeSessionService service;
     private final PracticeAnswerService answerService;
+    private final PracticeCompletionService completionService;
 
-    public PracticeSessionController(PracticeSessionService service, PracticeAnswerService answerService) {
+    public PracticeSessionController(PracticeSessionService service, PracticeAnswerService answerService,
+            PracticeCompletionService completionService) {
         this.service = service;
         this.answerService = answerService;
+        this.completionService = completionService;
     }
 
     @PostMapping
@@ -45,5 +48,16 @@ public class PracticeSessionController {
     PracticeDtos.AnswerResult answer(Principal principal, @PathVariable String sessionId,
             @RequestBody PracticeDtos.SubmitAnswer request) {
         return answerService.answer(CurrentStudent.required(principal), sessionId, request);
+    }
+
+    @PostMapping("/{sessionId}/complete")
+    PracticeDtos.Completion complete(Principal principal, @PathVariable String sessionId) {
+        return completionService.complete(CurrentStudent.required(principal), sessionId);
+    }
+
+    @PostMapping("/{sessionId}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cancel(Principal principal, @PathVariable String sessionId) {
+        completionService.cancel(CurrentStudent.required(principal), sessionId);
     }
 }
