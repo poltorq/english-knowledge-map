@@ -15,6 +15,12 @@ and `password`. This creates a student account and returns `201` with `id`,
 `email` and `role`. The returned session cookie authenticates subsequent
 student requests. The server provides the Java `Principal` from that session.
 
+Sign in with `POST /api/v1/auth/login` and the same JSON fields. A successful
+login returns `200` and the account fields. Invalid credentials return `401`.
+Each browser receives its own `HttpOnly` session cookie. Registration and
+login refresh the XSRF cookie, so use the latest value for write requests.
+Teacher accounts are provisioned separately and log in through the same API.
+
 ## Demonstration data
 
 - Complete lesson: `demo-food-advice`
