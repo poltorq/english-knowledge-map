@@ -6,6 +6,10 @@ statistics, and persisted profile settings under `/api/v1`.
 
 ## Authentication
 
+In [Swagger UI](http://localhost:8080/swagger-ui/index.html), use **Try it out**
+on the register or login endpoint first. The browser retains the session cookie
+and Swagger UI reads the latest CSRF cookie before sending write requests.
+
 Send `GET /api/hello` to obtain the `XSRF-TOKEN` cookie, then echo its value
 in the `X-XSRF-TOKEN` header on subsequent write requests. Keep cookies enabled
 when making requests from a browser or an API client.
@@ -132,6 +136,4 @@ PostgreSQL test database and run:
 - No real Knowledge Graph or mastery calculation.
 - Only one topic pair has exercises.
 - No AI, OCR, file upload, or notifications delivery.
-- The baseline has no OpenAPI/Swagger dependency, so this change documents the
-  contract without adding an unapproved dependency.
 - Frontend code is not present in the `main` baseline and was not changed.

@@ -115,6 +115,15 @@ docker compose down
 To remove the local PostgreSQL volume as well, use `docker compose down -v`.
 This permanently deletes the local development database.
 
+## Try the API in Swagger UI
+
+Open [Swagger UI](http://localhost:8080/swagger-ui/index.html) after starting
+the backend. Use the configured `APP_PORT` if it differs from 8080. Select
+`POST /api/v1/auth/login` and **Try it out**, then enter your email and password.
+For a new student account, use `POST /api/v1/auth/register`. The browser keeps
+the session cookie, and Swagger UI sends the current CSRF token on write
+requests. Try `GET /api/v1/lessons` from a student session.
+
 ## Run the backend outside Docker
 
 Start only PostgreSQL and export the settings from your local `.env` file
