@@ -171,6 +171,8 @@ it checks commit headers using `scripts/check_commit_messages.py`.
 
 ## Project documentation
 
+- [C4 architecture diagrams](docs/architecture/c4.md)
+- [PostgreSQL schema](docs/architecture/database.md)
 - [Product requirements](docs/EKM_PRD_Submission_v14_FINAL.docx)
 - [Software requirements](docs/EKM_SRS_Submission_v14_FINAL.docx)
 - [User stories](docs/EKM_User_Stories_Submission_v14_FINAL.docx)
