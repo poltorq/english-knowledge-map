@@ -19,7 +19,9 @@ public final class LessonDtos {
             String id, String title, String description, LessonSource source, String author,
             LessonStatus status, int progress, int wordsCount, int exercisesCount,
             LocalDate dueDate, List<Topic> vocabularyTopics, List<Topic> grammarTopics,
-            boolean editable, boolean practiceAvailable, LessonContent content) {}
+            boolean editable, boolean practiceAvailable, LessonContent content, List<QuizItem> questions) {}
+    public record QuizItem(long id, int position, String text, List<QuizOption> options) {}
+    public record QuizOption(int position, String text) {}
     public record LessonContent(List<VocabularyEntry> vocabulary, GrammarContent grammar) {}
     public record VocabularyEntry(String word, String translation, String example) {}
     public record GrammarContent(String title, List<String> rules, List<String> examples) {}

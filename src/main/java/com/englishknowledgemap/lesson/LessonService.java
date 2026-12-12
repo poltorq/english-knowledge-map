@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,10 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class LessonService {
     private final LessonRepository repository;
     private final PracticeSessionRepository sessions;
+    private final QuizQuestionRepository quizQuestions;
 
-    public LessonService(LessonRepository repository, PracticeSessionRepository sessions) {
+    public LessonService(LessonRepository repository, PracticeSessionRepository sessions,
+            QuizQuestionRepository quizQuestions) {
         this.repository = repository;
         this.sessions = sessions;
+        this.quizQuestions = quizQuestions;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +51,8 @@ public class LessonService {
     public LessonDtos.Details get(String owner, String id) {
         Lesson lesson = repository.findAccessibleById(id, owner)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "LESSON_NOT_FOUND", "Lesson not found"));
-        return details(lesson, owner, progressFor(lesson, sharedProgress(owner, List.of(lesson))));
+        return details(lesson, owner, progressFor(lesson, sharedProgress(owner, List.of(lesson))),
+                quizItems(lesson));
     }
 
     @Transactional
@@ -55,7 +60,7 @@ public class LessonService {
         String title = requiredTitle(request.title());
         String description = request.description() == null ? "" : request.description().strip();
         Lesson lesson = repository.save(Lesson.personal(UUID.randomUUID().toString(), owner, title, description));
-        return details(lesson, owner, Progress.stored(lesson));
+        return details(lesson, owner, Progress.stored(lesson), List.of());
     }
 
     @Transactional
@@ -68,7 +73,7 @@ public class LessonService {
         String title = request.title() == null ? null : requiredTitle(request.title());
         String description = request.description() == null ? null : request.description().strip();
         lesson.update(title, description);
-        return details(lesson, owner, Progress.stored(lesson));
+        return details(lesson, owner, Progress.stored(lesson), List.of());
     }
 
     private Map<String, Progress> sharedProgress(String owner, List<Lesson> lessons) {
@@ -113,7 +118,8 @@ public class LessonService {
                 lesson.getUpdatedAt(), lesson.isPracticeAvailable());
     }
 
-    private static LessonDtos.Details details(Lesson lesson, String owner, Progress progress) {
+    private static LessonDtos.Details details(Lesson lesson, String owner, Progress progress,
+            List<LessonDtos.QuizItem> questions) {
         List<LessonDtos.Topic> vocabulary = DemoCatalog.vocabularyTopic(lesson.getVocabularyTopicId())
                 .map(topic -> List.of(new LessonDtos.Topic(topic.id(), topic.title()))).orElse(List.of());
         List<LessonDtos.Topic> grammar = DemoCatalog.grammarTopic(lesson.getGrammarTopicId())
@@ -123,7 +129,20 @@ public class LessonService {
         return new LessonDtos.Details(lesson.getId(), lesson.getTitle(), lesson.getDescription(),
                 lesson.getSource(), author, progress.status(), progress.percent(), lesson.getWordsCount(),
                 lesson.getExercisesCount(), lesson.getDueDate(), vocabulary, grammar, editable,
-                lesson.isPracticeAvailable(), content(lesson));
+                lesson.isPracticeAvailable(), content(lesson), questions);
+    }
+
+    private List<LessonDtos.QuizItem> quizItems(Lesson lesson) {
+        if (lesson.getCreatedBy() == null || lesson.getSource() != LessonSource.TEACHER) {
+            return List.of();
+        }
+        return quizQuestions.findByLessonIdOrderByPositionAsc(lesson.getId()).stream().map(question -> {
+            List<String> options = question.getOptions();
+            return new LessonDtos.QuizItem(question.getId(), question.getPosition(), question.getText(),
+                    IntStream.range(0, options.size())
+                            .mapToObj(i -> new LessonDtos.QuizOption(i + 1, options.get(i)))
+                            .toList());
+        }).toList();
     }
 
     private static LessonDtos.LessonContent content(Lesson lesson) {
