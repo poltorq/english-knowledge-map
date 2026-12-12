@@ -15,6 +15,7 @@ public class Lesson {
 
     @Id private String id;
     @Column(name = "owner_key") private String ownerKey;
+    @Column(name = "created_by") private Long createdBy;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private LessonSource source;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private LessonStatus status;
     @Column(nullable = false, length = 120) private String title;
@@ -24,6 +25,7 @@ public class Lesson {
     @Column(name = "words_count", nullable = false) private int wordsCount;
     @Column(name = "exercises_count", nullable = false) private int exercisesCount;
     @Column(name = "due_date") private LocalDate dueDate;
+    @Column(name = "created_at", nullable = false) private Instant createdAt;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
     @Column(name = "published_at") private Instant publishedAt;
     @Column(name = "practice_available", nullable = false) private boolean practiceAvailable;
@@ -43,8 +45,25 @@ public class Lesson {
         lesson.progress = 0;
         lesson.wordsCount = 0;
         lesson.exercisesCount = 0;
-        lesson.updatedAt = Instant.now();
+        lesson.createdAt = Instant.now();
+        lesson.updatedAt = lesson.createdAt;
         lesson.practiceAvailable = false;
+        return lesson;
+    }
+
+    static Lesson publishedQuiz(String id, long teacherId, String title, String description,
+            int questionCount, Instant now) {
+        Lesson lesson = new Lesson();
+        lesson.id = id;
+        lesson.createdBy = teacherId;
+        lesson.source = LessonSource.TEACHER;
+        lesson.status = LessonStatus.NEW;
+        lesson.title = title;
+        lesson.description = description;
+        lesson.exercisesCount = questionCount;
+        lesson.createdAt = now;
+        lesson.updatedAt = now;
+        lesson.publishedAt = now;
         return lesson;
     }
 
@@ -62,6 +81,7 @@ public class Lesson {
 
     public String getId() { return id; }
     public String getOwnerKey() { return ownerKey; }
+    public Long getCreatedBy() { return createdBy; }
     public LessonSource getSource() { return source; }
     public LessonStatus getStatus() { return status; }
     public String getTitle() { return title; }
