@@ -4,14 +4,22 @@ The demo implements the student dashboard, lesson catalog and personal lessons,
 topic connections, one complete multiple-choice practice, history, knowledge
 statistics, and persisted profile settings under `/api/v1`.
 
-## Authentication dependency
+## Authentication
 
-The `main` baseline does not contain Spring Security, registration, login, or
-logout. Student cabinet endpoints therefore require a server-provided Java
-`Principal`, but this branch does not invent a second authentication mechanism
-or trust a client-supplied student identifier. Integration tests supply a
-principal at the HTTP test boundary. Runtime use must be connected to the
-project's Auth Service before exposing these endpoints to clients.
+Send `GET /api/hello` to obtain the `XSRF-TOKEN` cookie, then echo its value
+in the `X-XSRF-TOKEN` header on subsequent write requests. Keep cookies enabled
+when making requests from a browser or an API client.
+
+Register with `POST /api/v1/auth/register` and a JSON body containing `email`
+and `password`. This creates a student account and returns `201` with `id`,
+`email` and `role`. The returned session cookie authenticates subsequent
+student requests. The server provides the Java `Principal` from that session.
+
+Sign in with `POST /api/v1/auth/login` and the same JSON fields. A successful
+login returns `200` and the account fields. Invalid credentials return `401`.
+Each browser receives its own `HttpOnly` session cookie. Registration and
+login refresh the XSRF cookie, so use the latest value for write requests.
+Teacher accounts are provisioned separately and log in through the same API.
 
 ## Demonstration data
 
@@ -32,20 +40,51 @@ Flyway migration `V4` adds `users`, `quiz_questions`, `quiz_options`,
 `lesson_attempts`, and `student_answers`. It keeps the existing string lesson IDs
 and uses them in the new foreign keys. Existing teacher lessons are initialized
 as published using their last update time. Their author IDs can be filled in
-when real accounts are available. The student API shows published teacher lessons
-and the student's own personal lessons.
+when real accounts are available. Flyway migration `V5` adds `study_groups`,
+`group_members`, and `lesson_assignments`.
 
 The current demo practice continues to use `practice_sessions`,
-`practice_answers`, and `DemoCatalog`. The new tables are ready for the JSONL
-import and quiz submission flow.
+`practice_answers`, and `DemoCatalog`. Published shared quizzes use the
+questions and options submitted by their teacher.
+
+## Publish a shared quiz
+
+Send `POST /api/v1/teacher/lessons` from a teacher session with a CSRF token.
+The teacher account and group membership are provisioned in the database.
+The teacher can publish to one of their groups or to one student from any of
+their groups. Each request contains exactly one recipient.
+
+```json
+{
+  "title": "Present Perfect",
+  "assignment": { "groupId": 7 },
+  "questions": [
+    {
+      "text": "I ___ never visited London.",
+      "options": ["has", "have"],
+      "correctOptionPosition": 2
+    }
+  ]
+}
+```
+
+For an individual assignment, use `"assignment": { "studentId": 15 }`.
+Option positions start at one. The backend returns `201` with `lessonId`,
+`title`, `publishedAt`, and `questionCount`.
+
+Recipients find the quiz in `GET /api/v1/lessons`. The details at
+`GET /api/v1/lessons/{lessonId}` contain ordered `questions` with IDs, text,
+and options. The correct option stays on the server. A student outside the
+audience receives `404` for the lesson details.
 
 ## API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| POST | `/api/v1/teacher/lessons` | Publish a quiz and assign it to a group or student |
 | GET | `/api/v1/student/dashboard` | Dashboard |
 | GET, POST | `/api/v1/lessons` | List or create lessons |
-| GET, PATCH | `/api/v1/lessons/{lessonId}` | Read or edit a personal lesson |
+| GET, PATCH | `/api/v1/lessons/{lessonId}` | Read a visible lesson or edit a personal lesson |
 | GET | `/api/v1/practice/topics` | Vocabulary topics |
 | GET | `/api/v1/practice/topics/{topicId}/connections` | Grammar connections |
 | POST | `/api/v1/practice/sessions` | Start practice |
@@ -78,11 +117,17 @@ The end-to-end API flow is covered by
 `StudentCabinetDemoFlowIntegrationTest`. Tests use H2 in PostgreSQL compatibility
 mode; the application itself uses PostgreSQL.
 
+The teacher flow uses PostgreSQL because the correct-option foreign key checks
+the complete question and its options at commit. To run
+`TeacherLessonPostgresIntegrationTest`, set `EKM_TEACHER_TEST_DB_URL`,
+`EKM_TEACHER_TEST_DB_USER`, and `EKM_TEACHER_TEST_DB_PASSWORD` for an empty
+PostgreSQL test database and run `./gradlew test --tests '*TeacherLessonPostgresIntegrationTest'`.
+
 ## Known demo limitations
 
 - No real Knowledge Graph or mastery calculation.
 - Only one topic pair has exercises.
-- No AI, OCR, file upload, notifications delivery, or teacher cabinet.
+- No AI, OCR, file upload, or notifications delivery.
 - The baseline has no OpenAPI/Swagger dependency, so this change documents the
   contract without adding an unapproved dependency.
 - Frontend code is not present in the `main` baseline and was not changed.
