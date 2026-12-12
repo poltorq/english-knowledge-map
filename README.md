@@ -6,7 +6,7 @@ PostgreSQL, containerized local startup, and continuous integration.
 
 ## Current status
 
-The repository contains a Spring Boot backend with a diagnostic endpoint,
+The Spring Boot application in `backend/` contains a diagnostic endpoint,
 PostgreSQL persistence, Flyway migrations, and a demonstration student cabinet.
 See [the student cabinet demo guide](docs/STUDENT_CABINET_DEMO.md) for its API,
 authentication dependency, and known limitations.
@@ -54,7 +54,7 @@ Flyway creates and seeds the student cabinet demo tables.
 
 ## Start the application
 
-Run:
+From the repository root, run:
 
 ```shell
 docker compose up --build -d
@@ -125,7 +125,7 @@ docker compose up -d --wait postgres
 set -a
 . ./.env
 set +a
-./gradlew bootRun
+./backend/gradlew -p backend bootRun
 ```
 
 The backend uses `localhost:${POSTGRES_PORT}` in this mode, the configured
@@ -137,12 +137,13 @@ stop it first with `docker compose stop backend`.
 For an IDE run configuration, set these environment variables instead:
 `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ekm`,
 `SPRING_DATASOURCE_USERNAME=ekm`, and `SPRING_DATASOURCE_PASSWORD` with your
-local password. Adjust the port, database, and user to match `.env`.
+local password. Import `backend/` as the Gradle project and adjust the port,
+database, and user to match `.env`.
 
 ## Run backend checks locally
 
 ```shell
-./gradlew check
+./backend/gradlew -p backend check
 ```
 
 Tests use the `test` Spring profile and an in-memory H2 database in PostgreSQL
@@ -155,7 +156,7 @@ If Spotless is configured in the backend project, formatting can be applied
 before the checks:
 
 ```shell
-./gradlew spotlessApply check
+./backend/gradlew -p backend spotlessApply check
 ```
 
 `spotlessApply` changes source files, so review the resulting diff before a
@@ -163,7 +164,7 @@ commit.
 
 ## Continuous integration
 
-The [CI workflow](.github/workflows/ci.yml) runs `./gradlew check --no-daemon`
+The [CI workflow](.github/workflows/ci.yml) runs the Gradle checks from `backend/`
 with Java 21 on pull requests and pushes to `main`. It also starts the backend
 against PostgreSQL 17 and checks `/actuator/health/database`. On pull requests,
 it checks commit headers using `scripts/check_commit_messages.py`.

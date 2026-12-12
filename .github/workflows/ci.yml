@@ -41,6 +41,7 @@ jobs:
           cache: gradle
 
       - name: Run Gradle checks
+        working-directory: backend
         run: ./gradlew check --no-daemon
 
   postgres-smoke:

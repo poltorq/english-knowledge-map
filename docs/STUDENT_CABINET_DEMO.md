@@ -107,10 +107,10 @@ deletion returns HTTP 409 until Auth Service provides safe account deletion.
 
 ## Verification
 
-Run all automated checks:
+Run the automated checks from the repository root:
 
 ```shell
-./gradlew check --no-daemon
+./backend/gradlew -p backend check --no-daemon
 ```
 
 The end-to-end API flow is covered by
@@ -121,7 +121,11 @@ The teacher flow uses PostgreSQL because the correct-option foreign key checks
 the complete question and its options at commit. To run
 `TeacherLessonPostgresIntegrationTest`, set `EKM_TEACHER_TEST_DB_URL`,
 `EKM_TEACHER_TEST_DB_USER`, and `EKM_TEACHER_TEST_DB_PASSWORD` for an empty
-PostgreSQL test database and run `./gradlew test --tests '*TeacherLessonPostgresIntegrationTest'`.
+PostgreSQL test database and run:
+
+```shell
+./backend/gradlew -p backend test --tests '*TeacherLessonPostgresIntegrationTest'
+```
 
 ## Known demo limitations
 
