@@ -3,6 +3,7 @@ package com.englishknowledgemap.practice;
 import com.englishknowledgemap.demo.DemoCatalog;
 import com.englishknowledgemap.error.ApiException;
 import com.englishknowledgemap.lesson.LessonRepository;
+import com.englishknowledgemap.lesson.LessonSource;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,9 @@ public class PracticeCompletionService {
         }
         session.complete();
         if (session.getLessonId() != null) {
-            lessons.findById(session.getLessonId()).ifPresent(lesson -> lesson.complete());
+            lessons.findById(session.getLessonId())
+                    .filter(lesson -> lesson.getSource() == LessonSource.PERSONAL)
+                    .ifPresent(lesson -> lesson.complete());
         }
         return completion(session, checked, total);
     }

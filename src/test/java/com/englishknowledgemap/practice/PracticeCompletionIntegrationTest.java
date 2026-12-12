@@ -1,11 +1,15 @@
 package com.englishknowledgemap.practice;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.englishknowledgemap.lesson.LessonRepository;
+import com.englishknowledgemap.lesson.LessonStatus;
 import java.security.Principal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 class PracticeCompletionIntegrationTest {
     @Autowired private MockMvc mockMvc;
+    @Autowired private LessonRepository lessons;
 
     @Test
     void completesTwoOfThreeIdempotentlyAndAddsDetailedHistory() throws Exception {
@@ -64,8 +69,9 @@ class PracticeCompletionIntegrationTest {
     }
 
     @Test
-    void completingLessonUpdatesLessonProgress() throws Exception {
+    void completingSharedLessonUpdatesOnlyTheStudentsProgress() throws Exception {
         Principal owner = student("lesson-complete@example.test");
+        Principal other = student("lesson-not-started@example.test");
         String session = create(owner, "LESSON");
         answer(owner, session, "food-advice-1", "b");
         answer(owner, session, "food-advice-2", "a");
@@ -75,8 +81,43 @@ class PracticeCompletionIntegrationTest {
         mockMvc.perform(get("/api/v1/lessons/demo-food-advice").principal(owner))
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.progress").value(100));
+        mockMvc.perform(get("/api/v1/lessons/demo-food-advice").principal(other))
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.progress").value(0));
+        assertSharedLessonInCatalog(owner, "COMPLETED", 100);
+        assertSharedLessonInCatalog(other, "NEW", 0);
+        mockMvc.perform(get("/api/v1/student/dashboard").principal(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recentLessons[?(@.id == 'demo-food-advice')].status", hasItem("COMPLETED")));
+        mockMvc.perform(get("/api/v1/student/dashboard").principal(other))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recentLessons[?(@.id == 'demo-food-advice')].status", hasItem("NEW")));
+        var lesson = lessons.findById("demo-food-advice").orElseThrow();
+        assertThat(lesson.getStatus()).isEqualTo(LessonStatus.NEW);
+        assertThat(lesson.getProgress()).isZero();
         mockMvc.perform(post("/api/v1/practice/sessions/{id}/cancel", session).principal(owner))
                 .andExpect(status().isConflict());
+        create(owner, "LESSON");
+        assertSharedLessonInCatalog(owner, "COMPLETED", 100);
+    }
+
+    @Test
+    void showsPartialSharedLessonProgressUntilTheStudentCancels() throws Exception {
+        Principal owner = student("lesson-in-progress@example.test");
+        String session = create(owner, "LESSON");
+        answer(owner, session, "food-advice-1", "b");
+        assertSharedLessonInCatalog(owner, "IN_PROGRESS", 33);
+
+        mockMvc.perform(post("/api/v1/practice/sessions/{id}/cancel", session).principal(owner))
+                .andExpect(status().isNoContent());
+        assertSharedLessonInCatalog(owner, "NEW", 0);
+    }
+
+    private void assertSharedLessonInCatalog(Principal owner, String lessonStatus, int progress) throws Exception {
+        mockMvc.perform(get("/api/v1/lessons").param("source", "TEACHER").principal(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == 'demo-food-advice')].status", hasItem(lessonStatus)))
+                .andExpect(jsonPath("$.items[?(@.id == 'demo-food-advice')].progress", hasItem(progress)));
     }
 
     private String create(Principal owner, String mode) throws Exception {
