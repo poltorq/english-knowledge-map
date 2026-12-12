@@ -4,14 +4,22 @@ The demo implements the student dashboard, lesson catalog and personal lessons,
 topic connections, one complete multiple-choice practice, history, knowledge
 statistics, and persisted profile settings under `/api/v1`.
 
-## Authentication dependency
+## Authentication
 
-The `main` baseline does not contain Spring Security, registration, login, or
-logout. Student cabinet endpoints therefore require a server-provided Java
-`Principal`, but this branch does not invent a second authentication mechanism
-or trust a client-supplied student identifier. Integration tests supply a
-principal at the HTTP test boundary. Runtime use must be connected to the
-project's Auth Service before exposing these endpoints to clients.
+Send `GET /api/hello` to obtain the `XSRF-TOKEN` cookie, then echo its value
+in the `X-XSRF-TOKEN` header on subsequent write requests. Keep cookies enabled
+when making requests from a browser or an API client.
+
+Register with `POST /api/v1/auth/register` and a JSON body containing `email`
+and `password`. This creates a student account and returns `201` with `id`,
+`email` and `role`. The returned session cookie authenticates subsequent
+student requests. The server provides the Java `Principal` from that session.
+
+Sign in with `POST /api/v1/auth/login` and the same JSON fields. A successful
+login returns `200` and the account fields. Invalid credentials return `401`.
+Each browser receives its own `HttpOnly` session cookie. Registration and
+login refresh the XSRF cookie, so use the latest value for write requests.
+Teacher accounts are provisioned separately and log in through the same API.
 
 ## Demonstration data
 
