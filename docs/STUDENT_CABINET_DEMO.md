@@ -26,6 +26,19 @@ Profiles, personal lessons, practice sessions, hint usage, answers, completion,
 cancellation, lesson progress, and history are persisted in PostgreSQL. Flyway
 creates the required tables and seed records.
 
+## Shared quiz schema
+
+Flyway migration `V4` adds `users`, `quiz_questions`, `quiz_options`,
+`lesson_attempts`, and `student_answers`. It keeps the existing string lesson IDs
+and uses them in the new foreign keys. Existing teacher lessons are initialized
+as published using their last update time. Their author IDs can be filled in
+when real accounts are available. The student API shows published teacher lessons
+and the student's own personal lessons.
+
+The current demo practice continues to use `practice_sessions`,
+`practice_answers`, and `DemoCatalog`. The new tables are ready for the JSONL
+import and quiz submission flow.
+
 ## API
 
 | Method | Path | Purpose |

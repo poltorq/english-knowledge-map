@@ -25,6 +25,7 @@ public class Lesson {
     @Column(name = "exercises_count", nullable = false) private int exercisesCount;
     @Column(name = "due_date") private LocalDate dueDate;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
+    @Column(name = "published_at") private Instant publishedAt;
     @Column(name = "practice_available", nullable = false) private boolean practiceAvailable;
     @Column(name = "vocabulary_topic_id") private String vocabularyTopicId;
     @Column(name = "grammar_topic_id") private String grammarTopicId;
