@@ -26,15 +26,16 @@ public class AuthService {
     }
 
     @Transactional
-    public User register(AuthDtos.Credentials request) {
+    public User register(AuthDtos.Registration request) {
         String password = request.password();
         if (password.length() < 8 || exceedsBcryptLimit(password)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PASSWORD",
                     "Password must contain at least 8 characters and at most 72 UTF-8 bytes");
         }
         String email = request.email().toLowerCase(Locale.ROOT);
+        User.Role role = request.role() == null ? User.Role.STUDENT : User.Role.valueOf(request.role());
         try {
-            return users.saveAndFlush(User.student(email, passwordEncoder.encode(password)));
+            return users.saveAndFlush(User.create(email, passwordEncoder.encode(password), role));
         } catch (DataIntegrityViolationException exception) {
             throw new ApiException(HttpStatus.CONFLICT, "REGISTRATION_FAILED",
                     "Unable to register with those details");

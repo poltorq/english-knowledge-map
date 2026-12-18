@@ -31,9 +31,9 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    AuthDtos.Account register(@Valid @RequestBody AuthDtos.Credentials credentials,
+    AuthDtos.Account register(@Valid @RequestBody AuthDtos.Registration registration,
             HttpServletRequest request, HttpServletResponse response) {
-        return startSession(auth.register(credentials), request, response);
+        return startSession(auth.register(registration), request, response);
     }
 
     @PostMapping("/login")
