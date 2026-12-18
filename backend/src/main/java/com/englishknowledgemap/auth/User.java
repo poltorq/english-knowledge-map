@@ -30,11 +30,11 @@ public class User {
 
     protected User() {}
 
-    static User student(String email, String passwordHash) {
+    static User create(String email, String passwordHash, Role role) {
         User user = new User();
         user.email = email;
         user.passwordHash = passwordHash;
-        user.role = Role.STUDENT;
+        user.role = role;
         return user;
     }
 

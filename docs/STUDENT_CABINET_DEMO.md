@@ -14,16 +14,26 @@ Send `GET /api/hello` to obtain the `XSRF-TOKEN` cookie, then echo its value
 in the `X-XSRF-TOKEN` header on subsequent write requests. Keep cookies enabled
 when making requests from a browser or an API client.
 
-Register with `POST /api/v1/auth/register` and a JSON body containing `email`
-and `password`. This creates a student account and returns `201` with `id`,
-`email` and `role`. The returned session cookie authenticates subsequent
-student requests. The server provides the Java `Principal` from that session.
+Register with `POST /api/v1/auth/register` using `email`, `password`, and an
+optional `role`. Use `STUDENT` or `TEACHER`. An omitted or `null` role defaults to
+`STUDENT`. An unsupported role returns `400`.
 
-Sign in with `POST /api/v1/auth/login` and the same JSON fields. A successful
-login returns `200` and the account fields. Invalid credentials return `401`.
+```json
+{
+  "email": "teacher@example.test",
+  "password": "Example!Password",
+  "role": "TEACHER"
+}
+```
+
+Registration returns `201` with `id`, `email`, and the saved `role`. The response
+also starts a session with access to the API for that role.
+
+Sign in with `POST /api/v1/auth/login` using `email` and `password`. A successful
+login returns `200` and the account fields, including the saved role. Invalid
+credentials return `401`.
 Each browser receives its own `HttpOnly` session cookie. Registration and
 login refresh the XSRF cookie, so use the latest value for write requests.
-Teacher accounts are provisioned separately and log in through the same API.
 
 ## Demonstration data
 
@@ -54,7 +64,8 @@ questions and options submitted by their teacher.
 ## Publish a shared quiz
 
 Send `POST /api/v1/teacher/lessons` from a teacher session with a CSRF token.
-The teacher account and group membership are provisioned in the database.
+Register the account with the `TEACHER` role. Groups and their members are
+provisioned in the database.
 The teacher can publish to one of their groups or to one student from any of
 their groups. Each request contains exactly one recipient.
 

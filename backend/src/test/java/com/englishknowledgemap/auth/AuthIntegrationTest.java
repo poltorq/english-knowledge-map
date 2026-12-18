@@ -31,7 +31,7 @@ class AuthIntegrationTest {
     void registersStudentAndAuthenticatesTheNextRequest() throws Exception {
         var registered = mockMvc.perform(authRequest("register", """
                                 {"email":"New.Student@Example.test","password":"Student!Password",
-                                 "role":"TEACHER"}
+                                 "role":"STUDENT"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -60,12 +60,23 @@ class AuthIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isForbidden());
         mockMvc.perform(authRequest("register", request))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("STUDENT"));
         mockMvc.perform(authRequest("register", request.replace("duplicate@", "Duplicate@")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("REGISTRATION_FAILED"));
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE email = ?",
                 Long.class, "duplicate@example.test")).isEqualTo(1L);
+    }
+
+    @Test
+    void rejectsUnsupportedRegistrationRoles() throws Exception {
+        for (String role : new String[] {"\"ADMIN\"", "0", "\"\""}) {
+            mockMvc.perform(authRequest("register", """
+                            {"email":"invalid-role@example.test","password":"Student!Password","role":%s}
+                            """.formatted(role)))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test
@@ -92,11 +103,30 @@ class AuthIntegrationTest {
     }
 
     @Test
-    void rejectsInvalidCredentialsAndUsesTheStoredRoleForTeachers() throws Exception {
-        jdbc.update("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'TEACHER')",
-                "teacher-login@example.test", passwordEncoder.encode("Teacher!Password"));
+    void registersTeacherAndUsesTheStoredRoleOnLogin() throws Exception {
+        var registered = mockMvc.perform(authRequest("register", """
+                        {"email":"teacher-login@example.test","password":"Teacher!Password","role":"TEACHER"}
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("TEACHER"))
+                .andReturn();
+        var teacherSession = (MockHttpSession) registered.getRequest().getSession(false);
+        var csrfToken = registered.getResponse().getCookie("XSRF-TOKEN");
+        assertThat(teacherSession).isNotNull();
+        assertThat(csrfToken).isNotNull();
+        mockMvc.perform(get("/api/v1/lessons").session(teacherSession)).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/teacher/lessons").session(teacherSession)
+                        .cookie(csrfToken).header("X-XSRF-TOKEN", csrfToken.getValue())
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"title":"Present Perfect","assignment":{"groupId":9223372036854775807},
+                                 "questions":[{"text":"I ___ been there.","options":["have","has"],
+                                               "correctOptionPosition":1}]}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("RECIPIENT_NOT_FOUND"));
+
         String valid = """
-                {"email":"teacher-login@example.test","password":"Teacher!Password"}
+                {"email":"teacher-login@example.test","password":"Teacher!Password","role":"STUDENT"}
                 """;
         for (String invalid : new String[] {
                 valid.replace("Teacher!Password", "Incorrect!Password"),
