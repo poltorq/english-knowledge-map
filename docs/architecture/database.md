@@ -1,127 +1,260 @@
-# Схема базы данных English Knowledge Map
+# Модель данных English Knowledge Map
 
-ER-диаграмма описывает текущую PostgreSQL-схему. В ней показаны все таблицы приложения, ключи и основные поля. Полный состав колонок и ограничений задают [миграции Flyway V1–V5](../../backend/src/main/resources/db/migration/).
+Целевая модель MVP. PostgreSQL 17 хранит предметные данные; исходные учебные файлы хранятся в приватном Docker-томе.
+
+[Рабочий лист](README.md) · [C4-диаграммы](c4.md)
+
+## 1. Аккаунты и группы
 
 ```mermaid
 erDiagram
-    direction TB
-
-    users {
+    User {
         bigint id PK
         text email UK
         text password_hash
         text role
     }
-
-    study_groups {
+    StudyGroup {
         bigint id PK
         bigint teacher_id FK
         text name
     }
-
-    group_members {
+    GroupMember {
         bigint group_id PK, FK
         bigint student_id PK, FK
     }
+    GroupInvitation {
+        bigint id PK
+        bigint group_id FK
+        text token_hash UK
+        timestamptz created_at
+        timestamptz revoked_at
+    }
+    GroupJoinRequest {
+        bigint id PK
+        bigint group_id FK
+        bigint student_id FK
+        text status
+        timestamptz requested_at
+        timestamptz decided_at
+    }
+    PasswordResetToken {
+        bigint id PK
+        bigint user_id FK
+        text token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
 
-    lessons {
+    User ||..o{ StudyGroup : "ведёт"
+    User ||--o{ GroupMember : "состоит"
+    StudyGroup ||--o{ GroupMember : "включает"
+    StudyGroup ||..o{ GroupInvitation : "имеет ссылки"
+    StudyGroup ||..o{ GroupJoinRequest : "получает заявки"
+    User ||..o{ GroupJoinRequest : "подаёт заявку"
+    User ||..o{ PasswordResetToken : "восстанавливает пароль"
+```
+
+- **User.** Хранить нормализованный уникальный email, хеш пароля и роль STUDENT или TEACHER. Назначать роль по выбору при регистрации.
+- **StudyGroup.** Привязывать группу к преподавателю, который её создал.
+- **GroupInvitation.** Хранить хеш токена пригласительной ссылки. Преподаватель может отозвать ссылку.
+- **GroupJoinRequest.** Хранить одну заявку на пару «группа — ученик». Статусы: PENDING, APPROVED, REJECTED.
+- **GroupMember.** Создавать членство только после одобрения заявки владельцем группы. Использовать составной ключ (group_id, student_id).
+- **PasswordResetToken.** Хранить хеш одноразового токена, срок действия и время использования.
+
+Одобрять заявку и создавать членство в одной транзакции. Проверять роль и владельца группы на backend.
+
+## 2. Уроки и учебные материалы
+
+```mermaid
+erDiagram
+    User {
+        bigint id PK
+    }
+    StudyGroup {
+        bigint id PK
+    }
+    Lesson {
         varchar id PK
-        bigint created_by FK "может быть пустым"
-        varchar owner_key "владелец личного урока"
-        varchar source
-        varchar status
-        varchar title
-        varchar description
+        bigint created_by FK
+        text title
+        text description
+        text status
         timestamptz created_at
         timestamptz published_at
     }
-
-    lesson_assignments {
+    LessonAssignment {
         bigint id PK
         varchar lesson_id FK
-        bigint group_id FK "для группового назначения"
-        bigint student_id FK "для личного назначения"
+        bigint group_id FK
+        bigint student_id FK
         timestamptz assigned_at
     }
-
-    quiz_questions {
+    LessonMaterial {
         bigint id PK
         varchar lesson_id FK
-        int position
-        text question_text
-        int correct_option_position FK
+        text storage_key UK
+        text original_name
+        text mime_type
+        bigint size_bytes
     }
-
-    quiz_options {
-        bigint question_id PK, FK
-        int position PK
-        text option_text
+    MaterialFile {
+        text storage_key PK
     }
-
-    lesson_attempts {
+    KnowledgeTopic {
+        bigint id PK
+        text kind
+        text name
+    }
+    KnowledgeItem {
+        bigint id PK
+        bigint topic_id FK
+        text content
+    }
+    LessonKnowledgeItem {
+        varchar lesson_id PK, FK
+        bigint item_id PK, FK
+    }
+    LessonExercise {
         bigint id PK
         varchar lesson_id FK
-        bigint student_id FK
-        timestamptz started_at
-        timestamptz submitted_at
-        int correct_count
-        int question_count
+        bigint vocabulary_item_id FK
+        bigint grammar_item_id FK
+        text question
+        jsonb options
+        int correct_option_id
+        text hint
+        text explanation
     }
 
-    student_answers {
-        bigint attempt_id PK, FK
-        bigint question_id PK, FK
-        varchar lesson_id FK
-        int option_position FK
-    }
+    User ||..o{ Lesson : "создаёт"
+    Lesson ||..o{ LessonAssignment : "назначается"
+    StudyGroup |o..o{ LessonAssignment : "получает"
+    User |o..o{ LessonAssignment : "получает лично"
+    Lesson ||..o{ LessonMaterial : "содержит материалы"
+    LessonMaterial ||..|| MaterialFile : "указывает на файл"
+    KnowledgeTopic ||..o{ KnowledgeItem : "объединяет"
+    Lesson ||--o{ LessonKnowledgeItem : "содержит"
+    KnowledgeItem ||--o{ LessonKnowledgeItem : "входит в урок"
+    Lesson ||..o{ LessonExercise : "содержит упражнения"
+    KnowledgeItem ||..o{ LessonExercise : "лексика"
+    KnowledgeItem ||..o{ LessonExercise : "грамматика"
+```
 
-    student_profiles {
-        varchar student_key PK
-        varchar email UK
-        varchar first_name
-        varchar last_name
-        varchar english_level
-    }
+| Сущность | Назначение |
+|---|---|
+| Lesson | Урок с названием, автором и состоянием публикации. |
+| LessonAssignment | Назначение существующего урока одной группе или одному ученику. |
+| LessonMaterial | Метаданные загруженного файла: имя, тип, размер и ключ хранения. |
+| MaterialFile | Содержимое файла в Docker-томе; не таблица PostgreSQL. |
+| KnowledgeTopic | Тема лексики или грамматики, например Travel или Present Perfect. |
+| KnowledgeItem | Конкретное слово, выражение или грамматическое правило. |
+| LessonKnowledgeItem | Связь урока с изучаемым элементом. |
+| LessonExercise | Подтверждённое упражнение, сохранённое в уроке. |
 
-    practice_sessions {
+- В LessonAssignment заполнять либо group_id, либо student_id.
+- Разрешать работу с материалами только пользователям, которым доступен соответствующий ресурс.
+- Извлекать лексику и грамматику из материала или добавлять их вручную. Генерировать упражнения через LLM API и сохранять в LessonExercise после подтверждения.
+- Для задания с выбором ответа сохранять четыре варианта, один правильный вариант, подсказку и объяснение.
+
+## 3. Практика и карта знаний
+
+```mermaid
+erDiagram
+    User {
+        bigint id PK
+    }
+    Lesson {
         varchar id PK
-        varchar owner_key
-        varchar lesson_id FK "может быть пустым"
-        varchar mode
-        varchar status
-        int current_position
     }
-
-    practice_answers {
+    KnowledgeItem {
+        bigint id PK
+        bigint topic_id FK
+    }
+    LessonExercise {
+        bigint id PK
+        varchar lesson_id FK
+    }
+    StudentConnection {
+        bigint student_id PK, FK
+        bigint vocabulary_item_id PK, FK
+        bigint grammar_item_id PK, FK
+    }
+    PracticeSession {
+        varchar id PK
+        bigint student_id FK
+        varchar lesson_id FK
+        text mode
+        text status
+        int current_position
+        timestamptz started_at
+        timestamptz completed_at
+    }
+    PracticeExercise {
         varchar id PK
         varchar session_id FK
-        varchar exercise_id
-        varchar selected_option_id
+        bigint lesson_exercise_id FK
+        bigint vocabulary_item_id FK
+        bigint grammar_item_id FK
+        int position
+        text question
+        jsonb options
+        int correct_option_id
+        text hint
+        text explanation
+    }
+    PracticeAnswer {
+        varchar id PK
+        varchar session_id FK
+        varchar exercise_id FK, UK
+        int selected_option_id
         boolean correct
         timestamptz answered_at
     }
 
-    users |o..o{ lessons : "автор"
-    users ||..o{ study_groups : "ведёт"
-    users ||--o{ group_members : "состоит"
-    study_groups ||--o{ group_members : "включает"
-    lessons ||..o{ lesson_assignments : "имеет назначения"
-    study_groups |o..o{ lesson_assignments : "получает тест"
-    users |o..o{ lesson_assignments : "получает лично"
-    lessons ||..o{ quiz_questions : "содержит"
-    quiz_questions ||--o{ quiz_options : "имеет варианты"
-    quiz_options ||..o| quiz_questions : "правильный вариант"
-    users ||..o{ lesson_attempts : "проходит"
-    lessons ||..o{ lesson_attempts : "имеет попытки"
-    lesson_attempts ||--o{ student_answers : "содержит ответы"
-    quiz_questions ||--o{ student_answers : "получает ответы"
-    quiz_options ||..o{ student_answers : "выбранный вариант"
-    lessons |o..o{ practice_sessions : "демопрактика по уроку"
-    practice_sessions ||..o{ practice_answers : "содержит ответы"
+    User ||--o{ StudentConnection : "имеет связи"
+    KnowledgeItem ||--o{ StudentConnection : "лексика"
+    KnowledgeItem ||--o{ StudentConnection : "грамматика"
+    User ||..o{ PracticeSession : "начинает"
+    Lesson |o..o{ PracticeSession : "практикуется"
+    PracticeSession ||..o{ PracticeExercise : "содержит задания"
+    LessonExercise |o..o{ PracticeExercise : "используется"
+    KnowledgeItem ||..o{ PracticeExercise : "лексика"
+    KnowledgeItem ||..o{ PracticeExercise : "грамматика"
+    PracticeSession ||..o{ PracticeAnswer : "содержит ответы"
+    PracticeExercise ||..o| PracticeAnswer : "проверяется"
 ```
 
-- **Назначения.** У урока может быть несколько назначений. В каждой строке заполнен либо `group_id`, либо `student_id`. В текущем API один запрос публикации создаёт одно назначение.
-- **Попытки и ответы.** Пара `(lesson_id, student_id)` уникальна. Ответ привязан по `attempt_id` к попытке, а составные ключи проверяют, что вопрос относится к тому же уроку и выбранный вариант входит в этот вопрос. После сдачи схема хранит `submitted_at`, `correct_count` и `question_count`. API сдачи опубликованного теста пока отсутствует.
-- **Данные демо.** Профили и существующая демопрактика используют строковые `student_key` и `owner_key`. У этих полей нет внешних ключей на `users.id`. Упражнения демопрактики берутся из `DemoCatalog`, а вопросы тестов преподавателя хранятся в `quiz_questions` и `quiz_options`.
+| Сущность | Назначение |
+|---|---|
+| StudentConnection | Персональная связь слова и грамматического правила. |
+| PracticeSession | Одно прохождение практики учеником. |
+| PracticeExercise | Вопрос и варианты, зафиксированные для конкретного прохождения. |
+| PracticeAnswer | Выбранный вариант, результат проверки и время ответа. |
 
-[C4-диаграммы](c4.md) · [Контракт API демо](../STUDENT_CABINET_DEMO.md)
+- Привязывать практику к аккаунту ученика через student_id.
+- Для практики по уроку указывать lesson_id. Для практики по сочетанию лексики и грамматики связь с уроком необязательна.
+- Копировать подтверждённое упражнение в PracticeExercise при запуске практики. lesson_exercise_id обязателен при использовании упражнения урока. Для практики выбранной пары без урока он может отсутствовать.
+- Хранить правильный ответ на сервере. Передавать его клиенту только после проверки ответа.
+- Не создавать повторный PracticeAnswer при повторной проверке одного задания. Проверять, что exercise_id относится к указанной сессии.
+- Не создавать дубликаты StudentConnection для одного ученика и одной пары элементов.
+
+### Расчёт mastery
+
+1. Выбрать проверенные ответы текущего ученика по нужному элементу или сочетанию лексики и грамматики.
+2. Отсортировать ответы от новых к старым и взять последние пять. Если ответов меньше пяти, взять все имеющиеся.
+3. Разделить число правильных ответов на число выбранных ответов и умножить на 100%.
+4. При отсутствии ответов показать «Нет данных».
+
+Пример: для Travel + Present Perfect ученик правильно выполнил 4 из 5 последних заданий — 80%. Для Food + Present Perfect — 2 из 5, то есть 40%. При выборе другой лексической темы PostgreSQL отбирает другую группу ответов, поэтому проценты грамматики меняются.
+
+## 4. Ключи и связи
+
+- PK — первичный ключ, FK — внешний ключ, UK — уникальное значение.
+- 1—N: один урок содержит несколько материалов или упражнений.
+- M—N: один ученик может состоять в нескольких группах, в каждой группе может быть несколько учеников. Связь хранится в GroupMember.
+- 1—1: один LessonMaterial соответствует одному MaterialFile; одно проверенное PracticeExercise имеет один PracticeAnswer.
+
+## 5. Миграции
+
+Целевая модель расширяет существующие миграции Flyway. Существующие таблицы тестов и демопрактики не удаляются без переноса данных. При переходе на целевую модель привязать личные уроки, профили и практику к users.id; объединить хранение упражнений и ответов с сохранением истории. Текущие миграции остаются источником фактической физической схемы.
